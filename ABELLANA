@@ -1,0 +1,161 @@
+using System;
+
+class LogInSys
+{
+    // 2D array: username | password
+    static string[,] users = {
+        {"admin", "password123"},
+        {"jess", "hello123"},
+        {"guest", "guest123"}
+    };
+
+    static string token = ""; // stores generated token for logged-in user
+    static int loginAttempts = 3;
+
+    static void Main()
+    {
+        while (true)
+        {
+            Console.Clear();
+            Console.WriteLine("==== LOGIN SYSTEM WITH TOKEN-BASED AUTHENTICATION ====");
+            Console.WriteLine("1. Login");
+            Console.WriteLine("2. Global Check (String Exercises)");
+            Console.WriteLine("3. Authorization Check");
+            Console.WriteLine("4. Logout / Exit");
+            Console.Write("Choose an option: ");
+            string choice = Console.ReadLine();
+
+            switch (choice)
+            {
+                case "1":
+                    Login();
+                    break;
+                case "2":
+                    GlobalCheck();
+                    break;
+                case "3":
+                    AuthorizationCheck();
+                    break;
+                case "4":
+                    Logout();
+                    return; // exit program
+                default:
+                    Console.WriteLine("Invalid option. Press any key to continue...");
+                    Console.ReadKey();
+                    break;
+            }
+        }
+    }
+
+    static void Login()
+    {
+        if (loginAttempts == 0)
+        {
+            Console.WriteLine("You are locked out due to too many failed attempts.");
+            Console.ReadKey();
+            return;
+        }
+
+        Console.Write("Enter username: ");
+        string username = Console.ReadLine();
+        Console.Write("Enter password: ");
+        string password = Console.ReadLine();
+
+        bool validUser = false;
+
+        for (int i = 0; i < users.GetLength(0); i++)
+        {
+            if (users[i, 0].Equals(username, StringComparison.OrdinalIgnoreCase)
+                && users[i, 1] == password)
+            {
+                validUser = true;
+                // Generate token: reversed password + username
+                string reversedPassword = ReverseString(password);
+                token = reversedPassword + username;
+                Console.WriteLine("\nLogin successful! \nToken generated: " + token);
+                loginAttempts = 3; // reset attempts
+                Console.ReadKey();
+                return;
+            }
+        }
+
+        if (!validUser)
+        {
+            loginAttempts--;
+            Console.WriteLine("\nInvalid credentials. Attempts left: " + loginAttempts);
+            Console.ReadKey();
+        }
+    }
+
+    static void GlobalCheck()
+    {
+        Console.Clear();
+        Console.WriteLine("==== GLOBAL CHECK (STRING EXERCISES) ====");
+        Console.WriteLine("1. Reverse a Sentence");
+        Console.WriteLine("2. Word Search in a Paragraph");
+        Console.Write("Choose exercise: ");
+        string choice = Console.ReadLine();
+
+        if (choice == "1")
+        {
+            Console.Write("Enter a sentence: ");
+            string sentence = Console.ReadLine();
+            string reversed = ReverseWords(sentence);
+            Console.WriteLine("Reversed Sentence: " + reversed);
+        }
+        else if (choice == "2")
+        {
+            string paragraph = "The moment you doubt whether you can fly, you cease forever to be able to do it. \nThis is a qoute form Peter Pan by J.M. Barrie.";
+            Console.WriteLine("Paragraph: " + paragraph);
+            Console.Write("Enter word to search: "); 
+            string word = Console.ReadLine();
+            bool exists = paragraph.Contains(word, StringComparison.OrdinalIgnoreCase);
+            Console.WriteLine(exists ? "Word found!" : "Word not found.");
+        }
+        else
+        {
+            Console.WriteLine("Invalid exercise choice.");
+        }
+
+        Console.WriteLine("\nPress any key to return to the menu...");
+        Console.ReadKey();
+    }
+
+    static void AuthorizationCheck()
+    {
+        Console.Clear();
+        if (!string.IsNullOrEmpty(token))
+        {
+            Console.WriteLine("You're currently viewing this page as an authorized user.");
+        }
+        else
+        {
+            Console.WriteLine("Unauthorized view. Please log in to access this page.");
+        }
+        Console.WriteLine("\nPress any key to return to the menu...");
+        Console.ReadKey();
+    }
+
+    static void Logout()
+    {
+        token = "";
+        Console.WriteLine("\nYou have been logged out. Press any key to exit...");
+        Console.ReadKey();
+    }
+
+    // Helper: reverse string characters
+    static string ReverseString(string input)
+    {
+        char[] arr = input.ToCharArray();
+        Array.Reverse(arr);
+        return new string(arr);
+    }
+
+    // Helper: reverse words in a sentence
+    static string ReverseWords(string sentence)
+    {
+        string[] words = sentence.Split(' ');
+        Array.Reverse(words);
+        return string.Join(" ", words);
+    }
+}
