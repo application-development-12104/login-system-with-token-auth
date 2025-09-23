@@ -1,0 +1,145 @@
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        string[,] users = {
+            { "Admin", "admin123" },
+            { "Mary", "mary321" },
+            { "Code", "lover" }
+        };
+
+        string token = "";
+        int attempts = 3;
+        bool running = true;
+
+        while (running)
+        {
+            Console.WriteLine("\nWelcome! Choose an option:");
+            Console.WriteLine("1. Login");
+            Console.WriteLine("2. Global Check (String Exercises)");
+            Console.WriteLine("3. Authorization Check");
+            Console.WriteLine("4. Logout");
+            Console.Write("Enter your choice: ");
+            string choice = Console.ReadLine();
+
+            switch (choice)
+            {
+                case "1":
+                    if (!string.IsNullOrEmpty(token))
+                    {
+                        Console.WriteLine("\nAlready logged in.");
+                        break;
+                    }
+
+                    while (attempts > 0 && string.IsNullOrEmpty(token))
+                    {
+                        Console.Write("\nEnter Username: ");
+                        string username = Console.ReadLine();
+                        Console.Write("Enter Password: ");
+                        string password = Console.ReadLine();
+
+                        bool valid = false;
+                        for (int i = 0; i < users.GetLength(0); i++)
+                        {
+                            if (users[i, 0].Equals(username, StringComparison.OrdinalIgnoreCase) &&
+                                users[i, 1] == password)
+                            {
+                                valid = true;
+                                token = ReverseString(password) + username;
+                                Console.WriteLine("\nLogin Successful!");
+                                Console.WriteLine("Generated Token: " + token);
+                                break;
+                            }
+                        }
+
+                        if (!valid)
+                        {
+                            attempts--;
+                            Console.WriteLine("\nInvalid credentials. Attempts left: " + attempts);
+                            if (attempts == 0)
+                            {
+                                Console.WriteLine("Account locked.");
+                            }
+                        }
+                    }
+                    break;
+
+                case "2":
+                    Console.WriteLine("\nWelcome to the Global Check!");
+                    string exerciseChoice = "";
+                    while (exerciseChoice != "3")
+                    {
+                        Console.WriteLine("\nChoose an activity:");
+                        Console.WriteLine("1. Reverse a sentence");
+                        Console.WriteLine("2. Search for a word in a paragraph");
+                        Console.WriteLine("3. Go back to the main menu");
+                        Console.Write("Enter your choice: ");
+                        exerciseChoice = Console.ReadLine();
+
+                        if (exerciseChoice == "1")
+                        {
+                            Console.Write("\nEnter a sentence: ");
+                            string sentence = Console.ReadLine();
+                            string[] words = sentence.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                            Array.Reverse(words);
+                            Console.WriteLine("Reversed sentence: " + string.Join(" ", words));
+                        }
+                        else if (exerciseChoice == "2")
+                        {
+                            string paragraph = "To stay silent is to side with the corrupt. SPEAK UP!";
+                            Console.WriteLine("\nParagraph: " + paragraph);
+                            Console.Write("Enter a word to search: ");
+                            string word = Console.ReadLine();
+                            if (paragraph.ToLower().Contains(word.ToLower()))
+                                Console.WriteLine("Word found!");
+                            else
+                                Console.WriteLine("Word not found.");
+                        }
+                        else if (exerciseChoice == "3")
+                        {
+                            Console.WriteLine("\nReturning to the main menu...");
+                        }
+                        else
+                        {
+                            Console.WriteLine("\nInvalid choice.");
+                        }
+                    }
+                    break;
+
+                case "3":
+                    if (!string.IsNullOrEmpty(token))
+                        Console.WriteLine("\nYou're currently viewing this page as an authorized user.");
+                    else
+                        Console.WriteLine("\nUnauthorized view. Please log in to access this page.");
+                    break;
+
+                case "4":
+                    if (!string.IsNullOrEmpty(token))
+                    {
+                        Console.WriteLine("\nLogging out...");
+                        token = "";
+                        attempts = 3;
+                        Console.WriteLine("Token cleared.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("\nNo active session.");
+                    }
+                    break;
+
+                default:
+                    Console.WriteLine("\nInvalid choice.");
+                    break;
+            }
+        }
+    }
+
+    static string ReverseString(string str)
+    {
+        char[] arr = str.ToCharArray();
+        Array.Reverse(arr);
+        return new string(arr);
+    }
+}
