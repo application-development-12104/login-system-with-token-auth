@@ -1,0 +1,149 @@
+using System;
+
+class Program
+{
+    
+    static string[,] users = {
+        { "admin", "1234" },
+        { "user", "password" },
+        { "guest", "guest" }
+    };
+
+    
+    static string token = null;
+
+    static void Main()
+    {
+        int choice;
+        do
+        {
+            
+            Console.WriteLine("\n=== MAIN MENU ===");
+            Console.WriteLine("1. Login");
+            Console.WriteLine("2. Global Check (String Exercises)");
+            Console.WriteLine("3. Authorization Check");
+            Console.WriteLine("4. Logout");
+            Console.WriteLine("5. Exit");
+            Console.Write("Enter choice: ");
+
+            
+            if (!int.TryParse(Console.ReadLine(), out choice))
+            {
+                Console.WriteLine("Invalid input. Please enter a number.");
+                continue;
+            }
+
+            switch (choice)
+            {
+                case 1:
+                    Login();
+                    break;
+                case 2:
+                    GlobalCheck();
+                    break;
+                case 3:
+                    AuthorizationCheck();
+                    break;
+                case 4:
+                    Logout();
+                    break;
+                case 5:
+                    Console.WriteLine("Exiting program...");
+                    break;
+                default:
+                    Console.WriteLine("Invalid option. Try again.");
+                    break;
+            }
+
+        } while (choice != 5);
+    }
+
+    
+    static void Login()
+    {
+        int attempts = 3; 
+        while (attempts > 0)
+        {
+            Console.Write("\nEnter username: ");
+            string username = Console.ReadLine().ToLower(); 
+            Console.Write("Enter password: ");
+            string password = Console.ReadLine();
+
+           
+            for (int i = 0; i < users.GetLength(0); i++)
+            {
+                if (users[i, 0].ToLower() == username && users[i, 1] == password)
+                {
+                   
+                    char[] reversedPassword = password.ToCharArray();
+                    Array.Reverse(reversedPassword);
+                    token = new string(reversedPassword) + username;
+
+                    Console.WriteLine("Login successful!");
+                    Console.WriteLine("Your token: " + token);
+                    return;
+                }
+            }
+
+            attempts--;
+            Console.WriteLine("Invalid login. Attempts left: " + attempts);
+        }
+
+        Console.WriteLine("Too many failed attempts. Returning to menu...");
+    }
+
+    
+    static void GlobalCheck()
+    {
+        Console.WriteLine("\n--- GLOBAL CHECK ---");
+        Console.WriteLine("1. Reverse a Sentence");
+        Console.WriteLine("2. Word Search in a Paragraph");
+        Console.Write("Choose an exercise: ");
+        string option = Console.ReadLine();
+
+        if (option == "1")
+        {
+            Console.Write("Enter a sentence: ");
+            string sentence = Console.ReadLine();
+            string[] words = sentence.Split(' ');
+            Array.Reverse(words);
+            Console.WriteLine("Reversed sentence: " + string.Join(" ", words));
+        }
+        else if (option == "2")
+        {
+            string paragraph = "C# is a modern programming language. It is powerful and widely used.";
+            Console.WriteLine("Paragraph: " + paragraph);
+            Console.Write("Enter a word to search: ");
+            string word = Console.ReadLine();
+
+            if (paragraph.ToLower().Contains(word.ToLower()))
+                Console.WriteLine("Word found!");
+            else
+                Console.WriteLine("Word not found.");
+        }
+        else
+        {
+            Console.WriteLine("Invalid choice.");
+        }
+    }
+
+    
+    static void AuthorizationCheck()
+    {
+        if (token != null)
+        {
+            Console.WriteLine("\nYou're currently viewing this page as an authorized user.");
+        }
+        else
+        {
+            Console.WriteLine("\nUnauthorized view. Please log in to access this page.");
+        }
+    }
+
+    
+    static void Logout()
+    {
+        token = null; 
+        Console.WriteLine("You have been logged out.");
+    }
+}
