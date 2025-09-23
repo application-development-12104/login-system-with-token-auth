@@ -1,0 +1,171 @@
+using System;
+using System.Linq;
+
+class Activity5
+{
+    static string[,] login = {
+        { "Admin", "admin123" },
+        { "appsdev", "AppsDev123" },
+        { "barry", "Philip" }
+    };
+
+    static int attempt = 3;
+    static string token = null;
+    static bool valid = false;
+    
+    static string paragraph = "My milkshake brings all the boys to the yard and they're like, 'It's better than yours', damn right, it's better than yours I can teach you, but I have to charge.";
+
+    public static void Main(string[] args)
+    {
+        while (true)
+        {
+            Console.WriteLine("\nWelcome! Choose an option:");
+            
+            Console.WriteLine("1. Login");
+            Console.WriteLine("2. Global Check (String Exercises)");
+            Console.WriteLine("3. Authorization Check");
+            Console.WriteLine("4. Logout");
+            
+            Console.Write("Enter your choice: ");
+            string choice = Console.ReadLine();
+
+            switch (choice)
+            {
+                case "1":
+                    Login();
+                    break;
+                case "2":
+                    GlobalCheck();
+                    break;
+                case "3":
+                    AuthorizationCheck();
+                    break;
+                case "4":
+                    Logout();
+                    break;
+                default:
+                    Console.WriteLine("\nInvalid choice! Please try again.\n");
+                    break;
+            }
+        }
+    }
+
+    static void Login()
+    {
+        if (valid)
+        {
+            Console.WriteLine("\nYou are already logged in!\n");
+            return;
+        }
+
+        while (attempt > 0)
+        {
+            Console.Write("\nEnter Username: ");
+            string user = Console.ReadLine();
+            Console.Write("Enter Password: ");
+            string pass = Console.ReadLine();
+
+            for (int i = 0; i < login.GetLength(0); i++)
+            {
+                if (login[i, 0].Equals(user, StringComparison.OrdinalIgnoreCase) && login[i, 1].Equals(pass))
+                {
+                    valid = true;
+                    char[] passArr = pass.ToCharArray();
+                    Array.Reverse(passArr);
+                    token = string.Concat(new string(passArr), user).ToLower();
+                    
+                    Console.WriteLine("\nLogin Successful!");
+                    Console.WriteLine("Generated Token: " + token + "\n");
+
+                    attempt = 3;
+                    return;
+                }
+            }
+
+            attempt--;
+            if (attempt == 0)
+            {
+                Console.WriteLine("\nInvalid credentials. You are locked out.\n");
+                Environment.Exit(0);
+            }
+            else
+            {
+                Console.WriteLine("\nInvalid credentials. You only have " + attempt + " remaining attempts.\n");
+            }
+        }
+    }
+
+    static void GlobalCheck()
+    {
+        while (true)
+        {
+            Console.WriteLine("\nWelcome to the Global Check!");
+            Console.WriteLine("Choose an activity:");
+            Console.WriteLine("1. Reverse a sentence");
+            Console.WriteLine("2. Search for a word in a paragraph");
+            Console.WriteLine("3. Go back to the main menu");
+            
+            Console.Write("\nEnter your choice: ");
+            string select = Console.ReadLine();
+
+            switch (select)
+            {
+                case "1":
+                    Console.Write("Enter a sentence: ");
+                    string sentence = Console.ReadLine();
+                    string reversedSentence = new string(sentence.Reverse().ToArray());
+                    Console.WriteLine("\nReversed Sentence: " + reversedSentence);
+                    Console.WriteLine("\nThank you for using Global Check!\n");
+                    break;
+                case "2":
+                    Console.WriteLine("Paragraph: " + paragraph);
+                    Console.Write("Enter a word: ");
+                    string word = Console.ReadLine();
+                    if (paragraph.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        Console.WriteLine("The word " + word + " is in the paragraph.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("The word " + word + " is not in the paragraph.");
+                    }
+                    Console.WriteLine("\nThank you for using Global Check!\n");
+                    break;
+                case "3":
+                    Console.WriteLine("\nReturning to the main menu...\n");
+                    return;
+                default:
+                    Console.WriteLine("\nInvalid choice! Please try again.\n");
+                    break;
+            }
+        }
+    }
+
+    static void AuthorizationCheck()
+    {
+        if (token != null)
+        {
+            Console.WriteLine("\nYou're currently viewing this page as an authorized user.\n");
+        }
+        else
+        {
+            Console.WriteLine("\nUnauthorized view. Please log in to access this page.\n");
+        }
+    }
+
+    static void Logout()
+    {
+        if (token != null)
+        {
+            valid = false;
+            token = null;
+            attempt = 3;
+            Console.WriteLine("\nLogging out...");
+            Console.WriteLine("Token cleared.\n");
+        }
+        else
+        {
+            Console.WriteLine("\nYou are not currently logged in.\n");
+        }
+    }
+}
