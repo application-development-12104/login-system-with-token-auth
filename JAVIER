@@ -1,0 +1,230 @@
+using System;
+using System.Linq;
+
+namespace SecuredLoginSystem
+{
+    class Program
+    {
+        // 2D array: username, password
+        static readonly string[,] Users =
+        {
+            {"Admin", "admin123"},
+            {"Alice", "p@ssAlice"},
+            {"Bob",   "b0bSecure"},
+            {"Carol", "c@r0l!"}
+        };
+
+        // state
+        static string? _token = null;
+        static int _attemptsLeft = 3;
+
+        static void Main()
+        {
+            Console.Title = "secured-login-system";
+
+            while (true)
+            {
+                PrintMainMenu();
+                int choice = ReadMenuChoice(1, 4, "Enter your choice: ");
+
+                switch (choice)
+                {
+                    case 1: DoLogin(); break;
+                    case 2: GlobalCheck(); break; // string exercises
+                    case 3: AuthorizationCheck(); break;
+                    case 4: DoLogout(); break;
+                }
+            }
+        }
+
+        // ----- MENUS ----------------------------------------------------------
+
+        static void PrintMainMenu()
+        {
+            Console.WriteLine();
+            Console.WriteLine("Welcome! Choose an option:");
+            Console.WriteLine("1. Login");
+            Console.WriteLine("2. Global Check (String Exercises)");
+            Console.WriteLine("3. Authorization Check");
+            Console.WriteLine("4. Logout");
+        }
+
+        static int ReadMenuChoice(int min, int max, string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                var input = Console.ReadLine();
+                if (int.TryParse(input, out int n) && n >= min && n <= max)
+                    return n;
+                Console.WriteLine($"Please enter a number from {min} to {max}.");
+            }
+        }
+
+        // ----- LOGIN / AUTH / LOGOUT -----------------------------------------
+
+        static void DoLogin()
+        {
+            if (_attemptsLeft <= 0)
+            {
+                Console.WriteLine("Account locked. You have exceeded the maximum login attempts.");
+                return;
+            }
+
+            Console.Write("\nEnter Username: ");
+            string? username = Console.ReadLine() ?? "";
+            Console.Write("Enter Password: ");
+            string? password = ReadPassword();
+
+            // case-insensitive username check, case-sensitive password check
+            int userIndex = FindUserIndex(username);
+            bool ok = userIndex >= 0 && password == Users[userIndex, 1];
+
+            if (ok)
+            {
+                _attemptsLeft = 3; // reset attempts
+                _token = GenerateToken(password!, Users[userIndex, 0]);
+                Console.WriteLine("Login Successful!");
+                Console.WriteLine($"Generated Token: {_token}");
+            }
+            else
+            {
+                _attemptsLeft--;
+                Console.WriteLine("Invalid credentials.");
+                Console.WriteLine($"Attempts remaining: {_attemptsLeft}");
+
+                if (_attemptsLeft <= 0)
+                {
+                    Console.WriteLine("Too many failed attempts. You are now locked out.");
+                }
+            }
+        }
+
+        static void AuthorizationCheck()
+        {
+            Console.WriteLine();
+            if (!string.IsNullOrEmpty(_token))
+            {
+                Console.WriteLine("You're currently viewing this page as an authorized user.");
+            }
+            else
+            {
+                Console.WriteLine("Unauthorized view. Please log in to access this page.");
+            }
+        }
+
+        static void DoLogout()
+        {
+            Console.WriteLine("\nLogging out...");
+            _token = null;
+            Console.WriteLine("Token Cleared.");
+        }
+
+        // ----- STRING EXERCISES (GLOBAL CHECK) --------------------------------
+
+        static void GlobalCheck()
+        {
+            while (true)
+            {
+                Console.WriteLine("\nWelcome to the Global Check!");
+                Console.WriteLine("Choose an activity:");
+                Console.WriteLine("1. Reverse a sentence");
+                Console.WriteLine("2. Search for a word in a paragraph");
+                Console.WriteLine("3. Go back to the main menu");
+
+                int choice = ReadMenuChoice(1, 3, "Enter your choice: ");
+                if (choice == 3)
+                {
+                    Console.WriteLine("Returning to the main menu...");
+                    return;
+                }
+
+                switch (choice)
+                {
+                    case 1:
+                        ReverseSentence();
+                        break;
+                    case 2:
+                        WordSearchInParagraph();
+                        break;
+                }
+            }
+        }
+
+        static void ReverseSentence()
+        {
+            Console.Write("\nEnter a sentence: ");
+            string sentence = Console.ReadLine() ?? "";
+
+            // reverse the WORDS (not characters)
+            var words = sentence
+                .Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                .ToArray();
+
+            Array.Reverse(words);
+            string reversed = string.Join(" ", words);
+
+            Console.WriteLine($"Reversed sentence: {reversed}");
+        }
+
+        static void WordSearchInParagraph()
+        {
+            const string paragraph =
+                "Learning C# is fun! It helps you build console apps, web APIs, and much more.";
+
+            Console.WriteLine("\nParagraph:");
+            Console.WriteLine(paragraph);
+            Console.Write("Enter a word to search: ");
+            string word = Console.ReadLine() ?? "";
+
+            bool exists = paragraph.Contains(word, StringComparison.OrdinalIgnoreCase);
+            Console.WriteLine(exists
+                ? $"Yes, \"{word}\" exists in the paragraph."
+                : $"No, \"{word}\" was not found.");
+        }
+
+        // ----- HELPERS ---------------------------------------------------------
+
+        static int FindUserIndex(string username)
+        {
+            for (int i = 0; i < Users.GetLength(0); i++)
+            {
+                if (string.Equals(Users[i, 0], username, StringComparison.OrdinalIgnoreCase))
+                    return i;
+            }
+            return -1;
+        }
+
+        static string GenerateToken(string password, string username)
+        {
+            string reversedPassword = new string(password.Reverse().ToArray());
+            return reversedPassword + username; // per spec: reversed password + username
+        }
+
+        // hide password input (works in most terminals)
+        static string ReadPassword()
+        {
+            var pwd = string.Empty;
+            ConsoleKeyInfo key;
+            while (true)
+            {
+                key = Console.ReadKey(intercept: true);
+                if (key.Key == ConsoleKey.Enter) { Console.WriteLine(); break; }
+                if (key.Key == ConsoleKey.Backspace)
+                {
+                    if (pwd.Length > 0)
+                    {
+                        pwd = pwd[..^1];
+                        Console.Write("\b \b");
+                    }
+                }
+                else if (!char.IsControl(key.KeyChar))
+                {
+                    pwd += key.KeyChar;
+                    Console.Write("*");
+                }
+            }
+            return pwd;
+        }
+    }
+}
