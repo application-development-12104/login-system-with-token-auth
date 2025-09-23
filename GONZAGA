@@ -1,0 +1,152 @@
+using System;
+
+namespace SecureLoginSystem
+{
+    class Program
+    {
+        static string[,] users = new string[2, 2]
+        {
+            { "Admin", "User" },
+            { "admin123", "user123" }
+        };
+
+        static string token = null; 
+        static int loginAttempts = 3; 
+
+        static void Main(string[] args)
+        {
+            int choice;
+
+            do
+            {
+                Console.WriteLine("\nWelcome! Choose an option:");
+                Console.WriteLine("1. Login");
+                Console.WriteLine("2. Global Check (String Exercises)");
+                Console.WriteLine("3. Authorization Check");
+                Console.WriteLine("4. Logout");
+                Console.Write("Enter your choice: ");
+                choice = Convert.ToInt32(Console.ReadLine());
+
+                switch (choice)
+                {
+                    case 1:
+                        Login();
+                        break;
+                    case 2:
+                        GlobalCheck();
+                        break;
+                    case 3:
+                        AuthorizationCheck();
+                        break;
+                    case 4:
+                        Logout();
+                        break;
+                    default:
+                        Console.WriteLine("Invalid choice. Try again.");
+                        break;
+                }
+
+            } while (choice != 4);
+        }
+
+        static void Login()
+        {
+            if (loginAttempts == 0)
+            {
+                Console.WriteLine("Account locked. Too many failed attempts.");
+                return;
+            }
+
+            Console.Write("Enter Username: ");
+            string username = Console.ReadLine();
+            Console.Write("Enter Password: ");
+            string password = Console.ReadLine();
+
+            bool isValid = false;
+
+            for (int i = 0; i < users.GetLength(1); i++)
+            {
+                if (username.Equals(users[0, i], StringComparison.OrdinalIgnoreCase) &&
+                    password == users[1, i])
+                {
+                    isValid = true;
+                    char[] passArr = password.ToCharArray();
+                    Array.Reverse(passArr);
+                    token = new string(passArr) + username;
+                    Console.WriteLine("Login Successful!");
+                    Console.WriteLine("Generated Token: " + token);
+                    break;
+                }
+            }
+
+            if (!isValid)
+            {
+                loginAttempts--;
+                Console.WriteLine($"Invalid credentials. Attempts left: {loginAttempts}");
+                if (loginAttempts == 0)
+                    Console.WriteLine("Account locked.");
+            }
+        }
+
+        static void GlobalCheck()
+        {
+            int activityChoice;
+            do
+            {
+                Console.WriteLine("\nWelcome to the Global Check!");
+                Console.WriteLine("Choose an activity:");
+                Console.WriteLine("1. Reverse a sentence");
+                Console.WriteLine("2. Search for a word in a paragraph");
+                Console.WriteLine("3. Go back to the main menu");
+                Console.Write("Enter your choice: ");
+                activityChoice = Convert.ToInt32(Console.ReadLine());
+
+                switch (activityChoice)
+                {
+                    case 1:
+                        Console.Write("Enter a sentence: ");
+                        string sentence = Console.ReadLine();
+                        string[] words = sentence.Split(' ');
+                        Array.Reverse(words);
+                        Console.WriteLine("Reversed sentence: " + string.Join(" ", words));
+                        break;
+                    case 2:
+                        string paragraph = "C# is a modern, object-oriented programming language developed by Microsoft.";
+                        Console.WriteLine("Paragraph: " + paragraph);
+                        Console.Write("Enter a word to search: ");
+                        string word = Console.ReadLine();
+                        if (paragraph.Contains(word, StringComparison.OrdinalIgnoreCase))
+                            Console.WriteLine($"The word \"{word}\" was found in the paragraph.");
+                        else
+                            Console.WriteLine($"The word \"{word}\" was NOT found in the paragraph.");
+                        break;
+                    case 3:
+                        Console.WriteLine("Returning to the main menu...");
+                        break;
+                    default:
+                        Console.WriteLine("Invalid choice. Try again.");
+                        break;
+                }
+            } while (activityChoice != 3);
+        }
+
+        static void AuthorizationCheck()
+        {
+            if (token != null)
+            {
+                Console.WriteLine("You're currently viewing this page as an authorized user.");
+            }
+            else
+            {
+                Console.WriteLine("Unauthorized view. Please log in to access this page.");
+            }
+        }
+
+        static void Logout()
+        {
+            token = null;
+            Console.WriteLine("Logging out...");
+            Console.WriteLine("Token cleared.");
+        }
+    }
+}
